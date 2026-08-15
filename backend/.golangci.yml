@@ -1,0 +1,18 @@
+version: "2"
+
+linters:
+  enable:
+    - errcheck
+    - govet
+    - staticcheck
+    - unused
+    - ineffassign
+
+  exclusions:
+    # Local-only experimental tools, not part of the anigraph product.
+    paths:
+      - cmd/scrape-texasbar/
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

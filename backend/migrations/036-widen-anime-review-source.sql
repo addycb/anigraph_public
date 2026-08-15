@@ -1,0 +1,1 @@
+ALTER TABLE anime_review ALTER COLUMN source TYPE VARCHAR(20);

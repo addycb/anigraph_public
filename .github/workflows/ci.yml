@@ -1,0 +1,356 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+# Supersede in-progress runs: a newer push/PR-sync cancels the older run on
+# the same ref. This is safe even on master because the Detect Changes job
+# diffs against the last *successfully built* master commit (not the
+# immediately preceding one), so whichever run survives rebuilds everything
+# that changed since what's actually deployed — a cancelled run's backend
+# change is picked up by its successor instead of being silently dropped.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Detect Changes
+    runs-on: ubuntu-latest
+    # actions:read lets the base step query prior workflow runs (gh run
+    # list/view) to find the last deployed commit; contents:read is for
+    # checkout. Without actions:read the API returns HTTP 403.
+    permissions:
+      contents: read
+      actions: read
+    # When the base step can't establish a trustworthy diff base (found
+    # != 'true' — e.g. the very first master run, or a base SHA missing
+    # from history after a force-push), every filter falls back to 'true'
+    # so we rebuild/deploy everything. Failing safe toward over-building
+    # never drops a change.
+    outputs:
+      backend: ${{ steps.filter.outputs.backend == 'true' || steps.base.outputs.found != 'true' }}
+      frontend: ${{ steps.filter.outputs.frontend == 'true' || steps.base.outputs.found != 'true' }}
+      image: ${{ steps.filter.outputs.image == 'true' || steps.base.outputs.found != 'true' }}
+      deploy: ${{ steps.filter.outputs.deploy == 'true' || steps.base.outputs.found != 'true' }}
+      pipeline: ${{ steps.filter.outputs.pipeline == 'true' || steps.base.outputs.found != 'true' }}
+      reranker: ${{ steps.filter.outputs.reranker == 'true' || steps.base.outputs.found != 'true' }}
+      nginx: ${{ steps.filter.outputs.nginx == 'true' || steps.base.outputs.found != 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Resolve the diff base. On a master push, diff against the last master
+      # commit that actually *deployed* (its Deploy job concluded success) —
+      # NOT github.event.before (the immediately preceding commit) and NOT
+      # merely the last green run. A run can be green with Deploy skipped
+      # (no deploy-relevant paths in its own incremental diff), so "last
+      # green run" would inherit the same blind spot that drops a change when
+      # an earlier run is cancelled mid-deploy. Diffing from the last
+      # deploy-success commit means every change since what's actually live
+      # gets rebuilt, even across a cancellation. For PRs (and anything but a
+      # master push) we leave base_sha empty so paths-filter uses its normal
+      # PR-base diff.
+      - id: base
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "${{ github.event_name }}" != "push" ] || [ "${{ github.ref }}" != "refs/heads/master" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"   # use paths-filter's default base
+            exit 0
+          fi
+          # Walk recent green master runs newest-first; take the head SHA of
+          # the first whose Deploy job succeeded (skipped/absent don't count).
+          # Each gh call is guarded so a transient API/permission failure
+          # falls through to found=false (rebuild everything) rather than
+          # failing the job and silently skipping the test gates.
+          base_sha=""
+          if runs=$(gh run list --workflow ci.yml --branch master --status success \
+                      --limit 30 --json databaseId,headSha \
+                      --jq '.[] | "\(.databaseId) \(.headSha)"'); then
+            while IFS=' ' read -r id sha; do
+              [ -z "$id" ] && continue
+              if gh run view "$id" --json jobs \
+                   --jq '.jobs[] | select(.name=="Deploy" and .conclusion=="success") | .name' \
+                   2>/dev/null | grep -q Deploy; then
+                base_sha="$sha"; break
+              fi
+            done <<< "$runs"
+          else
+            echo "warning: could not list prior runs; will rebuild everything."
+          fi
+          # Use it only if that commit is present in this checkout; otherwise
+          # report found=false so every filter falls back to rebuilding all.
+          if [ -n "$base_sha" ] && git cat-file -e "${base_sha}^{commit}" 2>/dev/null; then
+            echo "base_sha=$base_sha" >> "$GITHUB_OUTPUT"
+            echo "found=true" >> "$GITHUB_OUTPUT"
+            echo "Diffing against last deployed master commit: $base_sha"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            echo "No usable prior deploy found; will rebuild everything."
+          fi
+
+      - id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          # Empty for PRs / fallback -> paths-filter uses its default base.
+          base: ${{ steps.base.outputs.base_sha }}
+          filters: |
+            backend:
+              - 'backend/**'
+            frontend:
+              - 'vue-app/**'
+            image:
+              - 'backend/**'
+              - 'vue-app/**'
+            deploy:
+              - 'backend/**'
+              - 'vue-app/**'
+              - 'docker-compose-prod.yml'
+              - 'nginx/**'
+              - 'pipeline/recsys/output/**'
+              - '.github/workflows/ci.yml'
+            pipeline:
+              - 'pipeline/recsys/output/item_embeddings.csv'
+              - 'pipeline/recsys/output/cluster_recommendations.csv'
+              - '.github/workflows/ci.yml'
+            reranker:
+              - 'pipeline/recsys/output/reranker.json'
+              - 'pipeline/recsys/output/ease_item_embeddings.csv'
+            nginx:
+              - 'nginx/**'
+
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    needs: changes
+    if: ${{ needs.changes.outputs.backend == 'true' }}
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      - name: Build
+        run: go build ./...
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Lint
+        uses: golangci/golangci-lint-action@v8
+        with:
+          version: v2.11.4
+          working-directory: backend
+
+      # - name: Test
+      #   run: go test ./...
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    needs: changes
+    if: ${{ needs.changes.outputs.frontend == 'true' }}
+    defaults:
+      run:
+        working-directory: vue-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: vue-app/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Check CSS tokens
+        run: npm run check:tokens
+
+      - name: Build
+        run: npm run build
+
+      # - name: Test
+      #   run: npm run test
+
+  build_image:
+    name: Build Image
+    runs-on: ubuntu-latest
+    needs: [changes, backend, frontend]
+    if: >-
+      ${{
+        always() &&
+        !cancelled() &&
+        github.event_name == 'push' &&
+        github.ref == 'refs/heads/master' &&
+        needs.changes.outputs.image == 'true' &&
+        (needs.backend.result == 'success' || needs.backend.result == 'skipped') &&
+        (needs.frontend.result == 'success' || needs.frontend.result == 'skipped')
+      }}
+    permissions:
+      contents: read
+      packages: write
+    env:
+      REGISTRY: ghcr.io
+      IMAGE_NAME: addycb/anigraph-backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: backend/Dockerfile
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Clean old GHCR images
+        uses: actions/delete-package-versions@v5
+        with:
+          package-name: anigraph-backend
+          package-type: container
+          min-versions-to-keep: 3
+          delete-only-untagged-versions: false
+
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    needs: [changes, backend, frontend, build_image]
+    # Job-level concurrency: shared with dashboards.yml so the two
+    # workflows never have overlapping SSH deploy sessions on the VPS.
+    # Workflow-level concurrency above is kept per-ref so PR validation
+    # jobs (backend/frontend tests) still cancel old runs for speed.
+    concurrency:
+      group: vps-deploy
+      cancel-in-progress: false
+    if: >-
+      ${{
+        always() &&
+        !cancelled() &&
+        github.event_name == 'push' &&
+        github.ref == 'refs/heads/master' &&
+        needs.changes.outputs.deploy == 'true' &&
+        (needs.backend.result == 'success' || needs.backend.result == 'skipped') &&
+        (needs.frontend.result == 'success' || needs.frontend.result == 'skipped') &&
+        (needs.build_image.result == 'success' || needs.build_image.result == 'skipped')
+      }}
+    steps:
+      - name: Deploy to VPS
+        uses: appleboy/ssh-action@v1.2.5
+        env:
+          IMAGE_CHANGED: ${{ needs.changes.outputs.image }}
+          PIPELINE_CHANGED: ${{ needs.changes.outputs.pipeline }}
+          RERANKER_CHANGED: ${{ needs.changes.outputs.reranker }}
+          NGINX_CHANGED: ${{ needs.changes.outputs.nginx }}
+          IMAGE_TAG: ${{ github.sha }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          envs: IMAGE_CHANGED,PIPELINE_CHANGED,RERANKER_CHANGED,NGINX_CHANGED,IMAGE_TAG,GHCR_USER,GHCR_TOKEN
+          script: |
+            set -euo pipefail
+            printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+            trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
+
+            cd ~/anigraph
+            git fetch origin master
+            git reset --hard origin/master
+            git lfs pull
+
+            if [ "$IMAGE_CHANGED" = "true" ]; then
+              export BACKEND_IMAGE_TAG="$IMAGE_TAG"
+              docker compose -f docker-compose-prod.yml pull backend
+            fi
+
+            docker compose -f docker-compose-prod.yml up -d --remove-orphans
+            docker image prune -f
+
+            # nginx config is bind-mounted, so `compose up -d` won't reload it.
+            # Validate the new config and signal nginx to reload; on validation
+            # failure, leave the running config untouched and fail the deploy.
+            if [ "$NGINX_CHANGED" = "true" ]; then
+              echo "nginx config changed — validating and reloading..."
+              if docker compose -f docker-compose-prod.yml exec -T nginx nginx -t; then
+                docker compose -f docker-compose-prod.yml exec -T nginx nginx -s reload
+                echo "nginx reloaded"
+              else
+                echo "nginx config validation failed — running config unchanged" >&2
+                exit 1
+              fi
+            fi
+
+            # Reranker assets are mounted from ./pipeline/recsys/output and the
+            # in-process model auto-reloads every 60s on mtime change. EASE statics
+            # only refresh on CF reload, so restart the backend if those changed
+            # without the image being rebuilt.
+            if [ "$RERANKER_CHANGED" = "true" ] && [ "$IMAGE_CHANGED" != "true" ]; then
+              echo "Restarting backend to pick up new reranker assets..."
+              docker compose -f docker-compose-prod.yml restart backend
+            fi
+
+            # Import updated CF embeddings into postgres
+            if [ "$PIPELINE_CHANGED" = "true" ]; then
+              echo "Importing CF embeddings..."
+              PG_PASS=$(docker exec anigraph-backend printenv POSTGRES_PASSWORD)
+              docker exec anigraph-backend env \
+                DATABASE_URL="postgresql://anigraph:${PG_PASS}@postgres:5432/anigraph" \
+                CF_OUTPUT_DIR=/app/pipeline-output \
+                /app/backend/import_cf_embeddings
+              echo "CF import complete"
+            fi
+
+            # Health check: wait up to 60s for the backend to respond.
+            healthy=0
+            for i in $(seq 1 20); do
+              if curl -sfo /dev/null https://anigraph.xyz/healthz; then
+                echo "deploy healthy"
+                healthy=1
+                break
+              fi
+              sleep 3
+            done
+
+            if [ "$healthy" != "1" ]; then
+              echo "health check failed after 60s" >&2
+              docker compose -f docker-compose-prod.yml logs --tail=100 backend >&2 || true
+              exit 1
+            fi
+
+            # Keep only the current + previous backend image; rmi the rest.
+            REPO="ghcr.io/addycb/anigraph-backend"
+            docker images "$REPO" --format '{{.ID}} {{.CreatedAt}}' \
+              | sort -u \
+              | sort -k2 -r \
+              | awk 'NR>2 {print $1}' \
+              | xargs -r docker rmi 2>/dev/null || true

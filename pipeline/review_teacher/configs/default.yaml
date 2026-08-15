@@ -1,0 +1,85 @@
+# Default config for the review-teacher pipeline.
+# Override by passing --config <path> to any CLI entrypoint.
+
+data:
+  output_dir: pipeline/review_teacher/artifacts
+  min_reviews_per_anime: 1
+  max_reviews_per_anime: 40
+  max_chars_per_review: 1200
+  max_total_review_chars: 6000
+  include_metadata_header: true
+  include_tags_top_k: 15
+  include_genres: true
+  include_studios: true
+
+train:
+  # RecSys'25 guidance (Attimonelli et al., "Do We Really Need Specialization?"):
+  # decoder-based / larger generalist text encoders (E5, NV-Embed-v2, GTE-Qwen2)
+  # often outperform domain fine-tuned baselines *zero-shot*. Recommended flow
+  # is: (a) export zero-shot with a strong generalist first, (b) only then
+  # train a delta on top.
+  #
+  # Good ROCm-friendly defaults:
+  #   intfloat/e5-large-v2      ~335M   encoder, mean-pool, needs "passage: " prefix
+  #   intfloat/e5-base-v2       ~110M   same family, lighter
+  #   BAAI/bge-small-en-v1.5    ~33M    CLS pool, no prefix (older default)
+  #   nvidia/NV-Embed-v2        ~7.8B   decoder, stronger, big on MI300X
+  model_name: intfloat/e5-large-v2
+  pool: mean                   # "mean" (E5, NV-Embed) or "cls" (bge, SBERT)
+  text_prefix: "passage: "      # E5 convention; set to "" for bge/NV-Embed
+  max_seq_length: 384
+  batch_size: 64
+  grad_accum: 1
+  learning_rate: 2.0e-5
+  # For head=delta the trainable is a zero-init [N_items x D] Embedding table,
+  # not an encoder. Encoder-scale LR (2e-5) + weight decay pins it at zero.
+  # 1e-2 is the right ballpark for a learned-from-scratch lookup table.
+  delta_learning_rate: 1.0e-2
+  weight_decay: 0.01
+  num_epochs: 500
+  warmup_ratio: 0.03
+  temperature: 0.05
+  use_lora: false
+  lora_r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+
+  # Training recipe.
+  #   head: "full"  — full fine-tune of the encoder (our original path).
+  #         "delta" — freeze encoder, learn a per-item delta offset
+  #                   (RecSys'25: Pembek et al., Fukumoto et al.). Cheap,
+  #                   preserves zero-shot generalization, good for cold start.
+  head: delta
+  delta_dim: null              # null → match encoder's hidden size
+  delta_l2: 0.0                # L2 on deltas; 0 lets them move, useful when decay is already on the optimizer
+
+  # supervision: "franchise" | "colist" | "unsupervised"
+  #   franchise      same franchise_id siblings
+  #   colist         user_anime_list co-occurrence (preferred; see
+  #                  build_positives.py which writes colist_positives.json)
+  #   unsupervised   SimCSE dropout views
+  supervision: colist
+  positives_path: null         # null → <output_dir>/colist_positives.json
+
+  # Mixed negatives (Fukumoto et al. RecSys'25 — Rakuten CCE).
+  #   num_random_negatives: extra uniform-random negatives *per batch*
+  #   added on top of the B in-batch negatives. 0 disables.
+  num_random_negatives: 64
+
+  seed: 42
+  mixed_precision: bf16        # MI300X prefers bf16
+  save_every_steps: 0
+  log_every_steps: 25
+
+  # Held-out retrieval eval over colist pairs. We pop one neighbor per chosen
+  # anchor before training starts; the sampler never sees it. Metric is the
+  # rank of the held-out item among all corpus items using (encoder_cache + delta).
+  eval_ratio: 0.05
+  eval_every_steps: 200
+  eval_k: [10, 50]
+  early_stop_patience: 10
+
+export:
+  batch_size: 128
+  normalize: true
+  artifact_basename: anime_embeddings

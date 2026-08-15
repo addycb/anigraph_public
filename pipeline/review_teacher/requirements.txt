@@ -1,0 +1,18 @@
+# Python deps for the review-teacher pipeline.
+#
+# PyTorch is NOT pinned here: install the right wheel for your hardware.
+#   - CPU / CUDA:   pip install torch
+#   - AMD MI300X:   use the rocm/pytorch Docker image (recommended) OR
+#                   install the ROCm wheel from https://download.pytorch.org/whl/rocm6.2
+# See deploy/setup_mi300x.sh for the MI300X path.
+
+transformers>=4.41
+tokenizers>=0.19
+numpy>=1.26
+scipy>=1.11            # sparse co-occurrence matmul in build_positives
+psycopg2-binary>=2.9
+pyyaml>=6.0
+pyarrow>=15.0          # parquet export (optional; .npz always works)
+peft>=0.11             # optional: only used if train.use_lora=true
+safetensors>=0.4
+tqdm>=4.66

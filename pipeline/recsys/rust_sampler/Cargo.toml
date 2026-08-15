@@ -1,0 +1,13 @@
+[package]
+name = "rust_sampler"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "rust_sampler"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.22", features = ["extension-module"] }
+numpy = "0.22"
+ndarray = "0.15"

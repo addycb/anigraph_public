@@ -1,0 +1,36 @@
+#cloud-config
+# cloud-init user-data for a DigitalOcean AMD MI300X droplet.
+#
+# Scope: install OS-level prerequisites only. We deliberately do NOT clone
+# the repo or run the Python/ROCm bootstrap here — that depends on your
+# repo contents, which we push from the control machine via rsync and then
+# bootstrap with setup_mi300x.sh. This keeps the cloud-init path authless
+# and failure-visible.
+#
+# Flow:
+#   1. create_droplet.sh   →   doctl + this user-data
+#   2. wait_ready.sh       →   polls /var/log/review-teacher-bootstrap.done
+#   3. run_all.sh          →   rsyncs the repo, runs setup_mi300x.sh if
+#                              the venv doesn't exist, then trains.
+
+package_update: true
+package_upgrade: false
+
+packages:
+  - git
+  - rsync
+  - python3-venv
+  - python3.12-venv
+  - python3-pip
+  - build-essential
+  - tmux
+  - htop
+
+runcmd:
+  # Signal "OS packages installed, ready to rsync + bootstrap". Written only
+  # after the `packages:` block above succeeds, so wait_ready.sh never claims
+  # readiness on a half-installed box.
+  - touch /var/log/review-teacher-bootstrap.done
+  - date -u +%FT%TZ > /var/log/review-teacher-bootstrap.log
+
+final_message: "review-teacher droplet (OS layer) ready in $UPTIME seconds"

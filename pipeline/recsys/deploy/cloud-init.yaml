@@ -1,0 +1,24 @@
+#cloud-config
+# OS-level bootstrap only for XSimGCL droplet runs.
+
+package_update: true
+package_upgrade: false
+
+packages:
+  - git
+  - rsync
+  - python3-venv
+  - python3.12-venv
+  - python3-pip
+  - build-essential
+  - tmux
+  - htop
+
+runcmd:
+  # DO base images ship ufw with `limit 22/tcp`, which throttles repeated
+  # SSH/rsync from the deploy scripts. Replace with plain allow.
+  - bash -c 'if command -v ufw >/dev/null 2>&1; then ufw delete limit 22/tcp || true; ufw delete limit 22/tcp || true; ufw allow 22/tcp; ufw reload; fi'
+  - touch /var/log/anigraph-do-bootstrap.done
+  - date -u +%FT%TZ > /var/log/anigraph-do-bootstrap.log
+
+final_message: "anigraph recsys droplet (OS layer) ready in $UPTIME seconds"

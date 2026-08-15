@@ -1,0 +1,108 @@
+/* ── Global scrollbar (GitHub-style: thin, unobtrusive, overlay) ── */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--color-text-rgb), 0.15) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(var(--color-text-rgb), 0.15);
+  border-radius: 4px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(var(--color-text-rgb), 0.3);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* ── Mobile pagination overflow fix ── */
+.v-pagination {
+  max-width: 100%;
+}
+
+.v-pagination__list {
+  flex-wrap: nowrap;
+  max-width: 100%;
+}
+
+@media (max-width: 600px) {
+  .v-pagination .v-btn {
+    min-width: 32px;
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* ── Prevent mobile navigation drawer from widening the page ── */
+/* Use clip (not hidden) to avoid creating a scroll container, which breaks position:sticky */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* ── Shared fade-in entrance animation ── */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── Year-marker grid columns (franchise / studio / staff entry grids) ── */
+/* Shared so the responsive padding stays consistent across pages. */
+.spacer-col,
+.year-marker-col {
+  padding-top: 12px !important;
+  padding-bottom: 12px !important;
+}
+
+@media (max-width: 960px) {
+  .spacer-col,
+  .year-marker-col {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .spacer-col,
+  .year-marker-col {
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+  }
+}
+
+/* ── Prevent iOS Safari auto-zoom on input focus ── */
+/* Mobile Safari zooms the viewport whenever a focused form control has a
+   font-size below 16px. Vuetify's compact density and some custom overrides
+   drop inputs under that threshold, so force the focusable element to 16px on
+   small screens. This affects only the rendered text size of the control. */
+@media (max-width: 600px) {
+  input,
+  select,
+  textarea,
+  .v-field input,
+  .v-field textarea,
+  .v-field__input {
+    font-size: 16px !important;
+  }
+}

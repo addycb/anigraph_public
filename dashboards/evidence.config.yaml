@@ -1,0 +1,6 @@
+title: Anigraph Catalog Dashboards
+deployment:
+  basePath: /dashboards
+appearance:
+  default: light
+  switcher: true

@@ -1,0 +1,9 @@
+node_modules/
+.evidence/
+build/
+data
+*.duckdb
+*.duckdb.wal
+.env
+.env.*
+!.env.example

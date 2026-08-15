@@ -1,0 +1,1 @@
+ALTER TABLE anime ADD COLUMN IF NOT EXISTS anilist_updated_at INTEGER;

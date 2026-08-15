@@ -1,0 +1,22 @@
+# Optional container path. The host-venv flow in setup_mi300x.sh is simpler
+# and preferred for one-off experiments; use this image if you want a
+# reproducible build / CI artifact.
+#
+# Build (on a ROCm host):
+#   docker build -f pipeline/review_teacher/deploy/Dockerfile.rocm -t anigraph-review-teacher:rocm .
+# Run:
+#   docker run --rm -it --device=/dev/kfd --device=/dev/dri --group-add video \
+#     -v "$PWD":/workspace anigraph-review-teacher:rocm \
+#     bash pipeline/review_teacher/deploy/run_remote.sh --skip-build
+
+FROM rocm/pytorch:latest
+
+WORKDIR /workspace
+
+COPY pipeline/review_teacher/requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt
+
+ENV PYTHONPATH=/workspace
+ENV HF_HOME=/workspace/.hf_cache
+
+CMD ["bash"]

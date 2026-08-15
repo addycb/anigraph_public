@@ -1,0 +1,38 @@
+# Smoke-test config for the review-teacher pipeline.
+#
+# Purpose: verify the end-to-end flow (sync → train → export → eval) on a
+# fresh droplet in ~30-60s before committing to a real training run. Not
+# intended to produce useful model weights.
+#
+# Run: python -m pipeline.review_teacher.train --config pipeline/review_teacher/configs/smoke.yaml
+#   or: REMOTE=root@$IP bash pipeline/review_teacher/deploy/run_all.sh --profile
+#       (with CONFIG=pipeline/review_teacher/configs/smoke.yaml on the remote env)
+
+data:
+  output_dir: pipeline/review_teacher/artifacts
+  max_reviews_per_anime: 5       # much less text per record
+  max_chars_per_review: 400
+  max_total_review_chars: 1500
+
+train:
+  model_name: intfloat/e5-base-v2  # ~110M — loads and forwards far faster than e5-large-v2
+  pool: mean
+  text_prefix: "passage: "
+  max_seq_length: 128            # smaller seq → faster forwards; plenty for shape validation
+  batch_size: 16
+  num_epochs: 1
+  learning_rate: 2.0e-5
+  warmup_ratio: 0.05
+  temperature: 0.05
+  head: delta
+  delta_l2: 0.001
+  supervision: colist
+  num_random_negatives: 8
+  seed: 42
+  mixed_precision: bf16
+  log_every_steps: 1             # log every step so you see throughput immediately
+  max_records: 500               # clamp corpus; shape-validates all downstream steps
+
+export:
+  batch_size: 64
+  artifact_basename: anime_embeddings_smoke

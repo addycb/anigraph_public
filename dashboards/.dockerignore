@@ -1,0 +1,7 @@
+node_modules
+.evidence
+build
+.env
+.env.*
+*.duckdb
+*.duckdb.wal

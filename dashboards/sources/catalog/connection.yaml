@@ -1,0 +1,4 @@
+name: catalog
+type: duckdb
+options:
+  filename: ":memory:"

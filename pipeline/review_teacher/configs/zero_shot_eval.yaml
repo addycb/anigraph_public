@@ -1,0 +1,13 @@
+data:
+  output_dir: pipeline/review_teacher/artifacts_zero_shot
+
+train:
+  model_name: intfloat/e5-large-v2
+  pool: mean
+  text_prefix: "passage: "
+  max_seq_length: 384
+
+export:
+  batch_size: 128
+  normalize: true
+  artifact_basename: anime_embeddings

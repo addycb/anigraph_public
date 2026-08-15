@@ -1,0 +1,686 @@
+{
+  "axes": [
+    {
+      "positive": "dark",
+      "negative": "lighthearted",
+      "source": "wordnet+manual"
+    },
+    {
+      "positive": "depressing",
+      "negative": "uplifting",
+      "source": "manual"
+    },
+    {
+      "positive": "nihilistic",
+      "negative": "optimistic",
+      "source": "manual"
+    },
+    {
+      "positive": "gloomy",
+      "negative": "hopeful",
+      "source": "manual"
+    },
+    {
+      "positive": "hopeless",
+      "negative": "inspirational",
+      "source": "manual"
+    },
+    {
+      "positive": "melancholic",
+      "negative": "delightful",
+      "source": "manual"
+    },
+    {
+      "positive": "tense",
+      "negative": "relaxing",
+      "source": "manual"
+    },
+    {
+      "positive": "ominous",
+      "negative": "peaceful",
+      "source": "manual"
+    },
+    {
+      "positive": "tragic",
+      "negative": "comedic",
+      "source": "manual"
+    },
+    {
+      "positive": "sarcastic",
+      "negative": "earnest",
+      "source": "manual"
+    },
+    {
+      "positive": "sentimental",
+      "negative": "stoic",
+      "source": "manual"
+    },
+    {
+      "positive": "warm",
+      "negative": "cold",
+      "source": "manual"
+    },
+    {
+      "positive": "emotional",
+      "negative": "aloof",
+      "source": "manual"
+    },
+    {
+      "positive": "wholesome",
+      "negative": "disturbing",
+      "source": "manual"
+    },
+    {
+      "positive": "moody",
+      "negative": "playful",
+      "source": "manual"
+    },
+    {
+      "positive": "slow",
+      "negative": "frantic",
+      "source": "manual"
+    },
+    {
+      "positive": "monotonous",
+      "negative": "engaging",
+      "source": "manual"
+    },
+    {
+      "positive": "boring",
+      "negative": "gripping",
+      "source": "manual"
+    },
+    {
+      "positive": "tedious",
+      "negative": "addictive",
+      "source": "manual"
+    },
+    {
+      "positive": "calm",
+      "negative": "intense",
+      "source": "manual"
+    },
+    {
+      "positive": "serene",
+      "negative": "chaotic",
+      "source": "manual"
+    },
+    {
+      "positive": "repetitive",
+      "negative": "unpredictable",
+      "source": "manual"
+    },
+    {
+      "positive": "gorgeous",
+      "negative": "ugly",
+      "source": "wordnet"
+    },
+    {
+      "positive": "beautiful",
+      "negative": "hideous",
+      "source": "manual"
+    },
+    {
+      "positive": "fluid",
+      "negative": "stiff",
+      "source": "manual"
+    },
+    {
+      "positive": "polished",
+      "negative": "shoddy",
+      "source": "manual"
+    },
+    {
+      "positive": "detailed",
+      "negative": "sparse",
+      "source": "manual"
+    },
+    {
+      "positive": "crisp",
+      "negative": "grainy",
+      "source": "manual"
+    },
+    {
+      "positive": "cinematic",
+      "negative": "janky",
+      "source": "manual"
+    },
+    {
+      "positive": "flashy",
+      "negative": "minimalist",
+      "source": "manual"
+    },
+    {
+      "positive": "clean",
+      "negative": "messy",
+      "source": "manual"
+    },
+    {
+      "positive": "vivid",
+      "negative": "bland",
+      "source": "manual"
+    },
+    {
+      "positive": "complex",
+      "negative": "simple",
+      "source": "wordnet"
+    },
+    {
+      "positive": "deep",
+      "negative": "shallow",
+      "source": "wordnet"
+    },
+    {
+      "positive": "nuanced",
+      "negative": "generic",
+      "source": "manual"
+    },
+    {
+      "positive": "intricate",
+      "negative": "straightforward",
+      "source": "manual"
+    },
+    {
+      "positive": "layered",
+      "negative": "thin",
+      "source": "manual"
+    },
+    {
+      "positive": "convoluted",
+      "negative": "coherent",
+      "source": "manual"
+    },
+    {
+      "positive": "subtle",
+      "negative": "exaggerated",
+      "source": "manual"
+    },
+    {
+      "positive": "focused",
+      "negative": "disjointed",
+      "source": "manual"
+    },
+    {
+      "positive": "cohesive",
+      "negative": "inconsistent",
+      "source": "manual"
+    },
+    {
+      "positive": "predictable",
+      "negative": "surprising",
+      "source": "manual"
+    },
+    {
+      "positive": "conventional",
+      "negative": "unconventional",
+      "source": "wordnet"
+    },
+    {
+      "positive": "gradual",
+      "negative": "sudden",
+      "source": "wordnet"
+    },
+    {
+      "positive": "formulaic",
+      "negative": "innovative",
+      "source": "manual"
+    },
+    {
+      "positive": "likeable",
+      "negative": "unlikeable",
+      "source": "manual"
+    },
+    {
+      "positive": "charming",
+      "negative": "annoying",
+      "source": "manual"
+    },
+    {
+      "positive": "bold",
+      "negative": "timid",
+      "source": "wordnet"
+    },
+    {
+      "positive": "assertive",
+      "negative": "passive",
+      "source": "manual"
+    },
+    {
+      "positive": "dominant",
+      "negative": "submissive",
+      "source": "manual"
+    },
+    {
+      "positive": "manipulative",
+      "negative": "naive",
+      "source": "manual"
+    },
+    {
+      "positive": "sympathetic",
+      "negative": "ruthless",
+      "source": "manual"
+    },
+    {
+      "positive": "innocent",
+      "negative": "corrupt",
+      "source": "manual"
+    },
+    {
+      "positive": "original",
+      "negative": "unoriginal",
+      "source": "wordnet"
+    },
+    {
+      "positive": "creative",
+      "negative": "derivative",
+      "source": "manual"
+    },
+    {
+      "positive": "memorable",
+      "negative": "forgettable",
+      "source": "manual"
+    },
+    {
+      "positive": "refreshing",
+      "negative": "stale",
+      "source": "manual"
+    },
+    {
+      "positive": "grounded",
+      "negative": "fantastical",
+      "source": "manual"
+    },
+    {
+      "positive": "realistic",
+      "negative": "surreal",
+      "source": "manual"
+    },
+    {
+      "positive": "gritty",
+      "negative": "whimsical",
+      "source": "manual"
+    },
+    {
+      "positive": "intimate",
+      "negative": "epic",
+      "source": "manual"
+    },
+    {
+      "positive": "personal",
+      "negative": "grandiose",
+      "source": "manual"
+    },
+    {
+      "positive": "edgy",
+      "negative": "cute",
+      "source": "manual"
+    },
+    {
+      "positive": "pretentious",
+      "negative": "dumb",
+      "source": "manual"
+    },
+    {
+      "positive": "forced",
+      "negative": "natural",
+      "source": "manual"
+    },
+    {
+      "positive": "organic",
+      "negative": "rigid",
+      "source": "manual"
+    },
+    {
+      "positive": "shocking",
+      "negative": "underwhelming",
+      "source": "manual"
+    }
+  ],
+  "standalone": [
+    "abrupt",
+    "absurd",
+    "acceptance",
+    "action scene",
+    "adaptation",
+    "add depth",
+    "aesthetic",
+    "allegory",
+    "ambition",
+    "ambitious",
+    "animation quality",
+    "antagonist",
+    "antagonistic",
+    "anticlimactic",
+    "anxiety",
+    "arc",
+    "archetype",
+    "art style",
+    "artsy",
+    "atmosphere",
+    "atmospheric",
+    "avant garde",
+    "background art",
+    "background music",
+    "backstory",
+    "badass",
+    "battle scene",
+    "beach episode",
+    "betrayal",
+    "bittersweet",
+    "bittersweet ending",
+    "bloody",
+    "brutal",
+    "buildup",
+    "campy",
+    "catharsis",
+    "cgdct",
+    "cgi",
+    "character arc",
+    "character archetype",
+    "character chemistry",
+    "character design",
+    "character drama",
+    "character growth",
+    "cheesy",
+    "chibi",
+    "childhood friend",
+    "chilling",
+    "choppy",
+    "choreography",
+    "cinematography",
+    "classic",
+    "cliche",
+    "cliffhanger",
+    "climax",
+    "color palette",
+    "colorful",
+    "comedic timing",
+    "comic relief",
+    "compelling",
+    "complexity",
+    "confusing",
+    "contrast",
+    "controversial",
+    "corny",
+    "corruption",
+    "creepy",
+    "crossover",
+    "cruel",
+    "cunning",
+    "cutesy",
+    "dark atmosphere",
+    "death game",
+    "deconstruction",
+    "dense",
+    "depth",
+    "despair",
+    "destiny",
+    "determination",
+    "deus ex machina",
+    "devastating",
+    "dialogue",
+    "dread",
+    "dreamlike",
+    "dull",
+    "dystopian",
+    "ecchi",
+    "emotional depth",
+    "emotional impact",
+    "ensemble cast",
+    "episodic format",
+    "erotic",
+    "escapism",
+    "evocative",
+    "excessive",
+    "existential",
+    "experimental",
+    "explicit",
+    "exposition",
+    "fairy tale",
+    "faithful",
+    "fanservice",
+    "fantasy setting",
+    "fate",
+    "fight scene",
+    "filler",
+    "flashback",
+    "flawed",
+    "foil",
+    "foreshadowing",
+    "fourth wall",
+    "freedom",
+    "friendship",
+    "funny",
+    "futuristic",
+    "gag",
+    "goofy",
+    "gore",
+    "grief",
+    "grotesque",
+    "growth",
+    "happy ending",
+    "hardship",
+    "harem",
+    "heartbreaking",
+    "heartfelt",
+    "hentai",
+    "hilarious",
+    "homage",
+    "hope",
+    "horrifying",
+    "hot spring",
+    "humorous",
+    "iconic",
+    "identity",
+    "idol",
+    "immature",
+    "immersion",
+    "immersive",
+    "incest",
+    "info dump",
+    "injustice",
+    "insert song",
+    "internal monologue",
+    "intrigue",
+    "inventive",
+    "irony",
+    "isolation",
+    "iyashikei",
+    "jarring",
+    "juvenile",
+    "kaiju",
+    "kuudere",
+    "legacy",
+    "life death",
+    "literary",
+    "little sister",
+    "live action",
+    "loneliness",
+    "loop",
+    "lore",
+    "lose interest",
+    "loss",
+    "loud",
+    "love triangle",
+    "magical girl",
+    "martial art",
+    "mary sue",
+    "melodic",
+    "melodrama",
+    "melodramatic",
+    "menacing",
+    "mentor",
+    "meta",
+    "metaphor",
+    "metaphorical",
+    "mind game",
+    "modern",
+    "moe",
+    "monologue",
+    "monster week",
+    "montage",
+    "morality",
+    "mythology",
+    "narration",
+    "narrative structure",
+    "narrator",
+    "nostalgia",
+    "nostalgic",
+    "nuance",
+    "nudity",
+    "obsession",
+    "offensive",
+    "old school",
+    "open ending",
+    "opening song",
+    "oppression",
+    "originality",
+    "ost",
+    "overarching story",
+    "overdone",
+    "overpowered",
+    "overstay welcome",
+    "pacing",
+    "palette",
+    "panty shot",
+    "parody",
+    "payoff",
+    "pervy",
+    "philosophical",
+    "plot armor",
+    "plot device",
+    "poignant",
+    "pornographic",
+    "post apocalyptic",
+    "power fantasy",
+    "power system",
+    "predictable plot",
+    "premise",
+    "prequel",
+    "problematic",
+    "production quality",
+    "prologue",
+    "prophecy",
+    "protagonist",
+    "provocative",
+    "psychotic",
+    "quiet",
+    "quirky",
+    "rape",
+    "raw",
+    "rebellion",
+    "reboot",
+    "recap",
+    "reckless",
+    "redemption",
+    "redemption arc",
+    "reflective",
+    "relatable",
+    "relationship dynamic",
+    "relentless",
+    "remake",
+    "resolution",
+    "revenge",
+    "rich",
+    "rivalry",
+    "romance",
+    "romantic",
+    "romantic comedy",
+    "run gag",
+    "sacrifice",
+    "sad ending",
+    "sadistic",
+    "sakuga",
+    "satire",
+    "satirical",
+    "school life",
+    "self aware",
+    "self contain",
+    "self insert",
+    "sensual",
+    "sequel",
+    "setting",
+    "sex scene",
+    "sexy",
+    "shameless",
+    "shift tone",
+    "short film",
+    "short sweet",
+    "silly",
+    "sinister",
+    "skimpy",
+    "slapstick",
+    "slapstick comedy",
+    "slow burn",
+    "slow start",
+    "social commentary",
+    "societal",
+    "sound design",
+    "soundtrack",
+    "source material",
+    "spectacle",
+    "spinoff",
+    "stark",
+    "stereotype",
+    "stimulating",
+    "story beat",
+    "strange",
+    "student council",
+    "subject matter",
+    "subplot",
+    "subtext",
+    "subtlety",
+    "subversion",
+    "suffering",
+    "suggestive",
+    "survival",
+    "suspense",
+    "suspenseful",
+    "suspension disbelief",
+    "symbolism",
+    "tasteless",
+    "tension",
+    "terrifying",
+    "theatrical",
+    "time skip",
+    "time travel",
+    "tonal whiplash",
+    "tone shift",
+    "torture",
+    "touching",
+    "tournament",
+    "tournament arc",
+    "toxic",
+    "tragedy",
+    "training arc",
+    "transformation",
+    "trashy",
+    "trauma",
+    "traumatic",
+    "trope",
+    "tsundere",
+    "turning point",
+    "twist",
+    "twisted",
+    "undertone",
+    "unexpected",
+    "unorthodox",
+    "unrequited",
+    "unsettling",
+    "vibe",
+    "villain",
+    "violent",
+    "visceral",
+    "visual novel",
+    "voice acting",
+    "vulgar",
+    "wacky",
+    "waifu",
+    "weird",
+    "whiny",
+    "wish fulfillment",
+    "witty",
+    "worldbuilding",
+    "yandere"
+  ]
+}

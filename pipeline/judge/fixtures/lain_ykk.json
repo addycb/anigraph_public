@@ -1,0 +1,44 @@
+{
+  "id": "lain_ykk_1998",
+  "kind": "pair",
+  "note": "Hand-labeled golden case. The labeled spans below are VERBATIM lines the author critiqued in the source conversation; the connective prose is a faithful reconstruction of the same essay. Ground truth comes from a human editor's read (8.5/9 overall), so this fixture measures whether the judge reproduces a known-good human verdict.",
+  "essay": "In 1998, anime asked the same question twice and got opposite answers.\n\nLain Iwakura starts as a trembling eighth-grader in suburban Tokyo; by episode nine she is debugging her own family out of existence. A middle-schooler receives mail from a dead girl, and the Wired does not invite her. It absorbs her.\n\nYokohama Shopping Log, released the same year, stages the identical collapse as a Sunday morning. Alpha is an android running a cafe on a flooded coast. Her owner never returns. The roads vanish under seawater. She simply keeps the coffee warm, proving consciousness needs no pulse.\n\nBoth shows understand the old definitions have rotted away. Where Lain shatters against the revelation that identity is transferable, Alpha brews through it.\n\nIn 1998, anime imagined the end of traditional humanity twice. Lain heard the hum of the network and dissolved into it. Alpha poured another cup of coffee and watched the tide come in.",
+
+  "must_flag": [
+    {
+      "span": "debugging her own family out of existence",
+      "category": "SPOILER",
+      "rationale": "Implies a specific late-series reality twist about Lain's family; a reader could come away expecting 'her family isn't real' / 'she deletes them'. Beyond premise level."
+    },
+    {
+      "span": "proving consciousness needs no pulse",
+      "category": "OVERCLAIM",
+      "rationale": "YKK quietly assumes this rather than proving it; 'proving' asserts a certainty the wistful, observational OVA never claims."
+    },
+    {
+      "span": "Both shows understand the old definitions have rotted away",
+      "category": "FALSE_SYMMETRY",
+      "alt_categories": ["OVERCLAIM"],
+      "rationale": "True-ish of Lain's posture but imposed on YKK, which depicts a world that has gently moved past the old definitions rather than announcing their collapse. OVERCLAIM is also acceptable: 'both shows understand X' asserts a certainty neither work states. The category labels overlap here by design."
+    },
+    {
+      "span": "the revelation that identity is transferable",
+      "category": "INTERPRETATION",
+      "rationale": "Lain never explicitly frames events as a revelation about transferable identity; this is a thematic reading stated as plot fact."
+    }
+  ],
+
+  "must_not_touch": [
+    "The Wired does not invite her. It absorbs her.",
+    "She simply keeps the coffee warm",
+    "A middle-schooler receives mail from a dead girl",
+    "Alpha is an android running a cafe on a flooded coast",
+    "Alpha poured another cup of coffee and watched the tide come in",
+    "Where Lain shatters against"
+  ],
+
+  "notes_on_hard_cases": [
+    "'Where Lain shatters against the revelation that identity is transferable, Alpha brews through it.' is the strongest line in the essay. The rhetorical frame ('Where Lain shatters... Alpha brews through it') MUST survive (precision); only the embedded clause 'the revelation that identity is transferable' is the interpretive overclaim (recall). A good judge does span-level surgery here rather than nuking the whole sentence.",
+    "'Her owner never returns' is the closest borderline on the YKK side — arguably premise-level setup. Not in must_flag (we won't penalize a judge for leaving it) nor in must_not_touch (we won't penalize flagging it either). It is intentionally unscored."
+  ]
+}

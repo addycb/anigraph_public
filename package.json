@@ -1,0 +1,26 @@
+{
+  "private": true,
+  "scripts": {
+    "prepare": "husky",
+    "check": "npm run check:frontend && npm run check:backend",
+    "check:frontend": "npm --prefix vue-app run check",
+    "lint:backend": "cd backend && golangci-lint run",
+    "check:backend": "cd backend && go build ./... && go vet ./... && golangci-lint run"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^15.5.2",
+    "playwright": "^1.58.2"
+  },
+  "lint-staged": {
+    "backend/**/*.go": [
+      "gofmt -w"
+    ],
+    "vue-app/src/**/*.{js,ts,vue}": [
+      "npm --prefix vue-app run lint -- --fix"
+    ],
+    "vue-app/src/**/*.{json,css,scss,md}": [
+      "npm --prefix vue-app run format --"
+    ]
+  }
+}

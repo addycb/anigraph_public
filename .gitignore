@@ -1,0 +1,132 @@
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+yarn.lock
+
+# Build output
+.output/
+.cache/
+dist/
+.claude/
+data/
+target/
+docs/
+dumps/
+csvs/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+logs/
+*.log
+
+# Docker volumes (data persisted locally)
+neo4j-data/
+elasticsearch-data/
+
+# OS
+Thumbs.db
+data/neo4j_import/
+nginx/certbot/*
+!nginx/certbot/Dockerfile
+
+# Local notes & docs
+CHANGES-SUMMARY.md
+vue-app/src/STYLE_CENTRALIZATION_TODO.txt
+GOOGLE-OAUTH-SETUP.md
+HANDOFF-PROMPT.md
+SECURITY-IMPROVEMENTS.md
+TASTE-GRAPH-IMPLEMENTATION.md
+industryinsights.txt
+fix global rankings.txt
+anigraph_dump.bin
+deploy-security-improvements.sh
+
+# backend binaries/test
+backend/compute_recommendations_alpine
+backend/compute_recommendations_test
+backend/backfill-anilist-review-users
+backend/compute-recommendations
+backend/compute-similar-descriptions
+backend/compute_similar_ops
+backend/import-cf-embeddings
+backend/ingest_op_embeddings
+backend/proxy-check
+backend/scrape
+backend/scrape-anilist-users
+backend/scrape-incremental
+backend/scrape-reviews
+backend/server
+backend/wikidata-qid
+backend/wikidata-studios
+backend/wikidata_backfill_props
+backend/wikidata_qid
+backend/wikidata_studios
+backend/wikipedia-production
+backend/wikipedia_production
+backend/wikipedia_studio_content
+
+# Test results
+test-results/
+
+# Recsys pipeline local/generated artifacts
+pipeline/recsys/output/*
+!pipeline/recsys/output/item_embeddings.csv
+!pipeline/recsys/output/cluster_recommendations.csv
+pipeline/recsys/rust_sampler/target/
+
+# Other
+other/
+!pipeline/recsys/output/reranker.json
+!pipeline/recsys/output/ease_item_embeddings.csv
+pipeline/recsys/output_*/
+
+# Review teacher local artifacts
+pipeline/review_teacher/artifacts*/
+
+# Codex tool sentinels
+.codex
+
+# Local MCP config
+.mcp.json
+
+# Playwright MCP local logs
+.playwright-mcp/
+
+# Loose local data dumps at repo root
+scrub_*.tsv
+wiki_review.tsv
+
+# Texas Bar scraper — local-only experimental tool, not part of the
+# anigraph product. Source dir + any SQLite cache it produces.
+backend/cmd/scrape-texasbar/
+texasbar*.db
+
+# Dashboards local snapshot (Evidence.dev) — populated by CI, never
+# committed. Each developer's local snapshot is their own.
+dashboards/.snapshot-local/
+
+# Dashboards on-VPS artifacts (created at deploy time / one-time setup).
+data/dashboards-dist/
+data/dashboards-auth/
+
+# gradient-ratelimit-probe compiled binary (built locally from
+# backend/cmd/gradient-ratelimit-probe; never committed).
+backend/gradient-ratelimit-probe

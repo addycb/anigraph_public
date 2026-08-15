@@ -1,0 +1,39 @@
+services:
+  scraper:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "50051:50051"
+    env_file: .env
+    restart: unless-stopped
+
+  cf-trainer:
+    build:
+      context: pipeline/recsys
+      dockerfile: Dockerfile
+    profiles: ["pipeline"]
+    env_file: .env
+    environment:
+      - CF_OUTPUT_DIR=/app/output
+    volumes:
+      - cf-output:/app/output
+    command: ["python", "run_pipeline.py"]
+
+  cf-import:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    profiles: ["pipeline"]
+    env_file: .env
+    volumes:
+      - cf-output:/data/cf-output
+    entrypoint: ["/app/backend/import_cf_embeddings"]
+    environment:
+      - CF_OUTPUT_DIR=/data/cf-output
+    depends_on:
+      cf-trainer:
+        condition: service_completed_successfully
+
+volumes:
+  cf-output:

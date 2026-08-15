@@ -1,0 +1,7 @@
+psycopg2-binary==2.9.11
+spacy==3.8.11
+simplemma==1.1.2
+scikit-learn==1.8.0
+numpy==2.4.3
+openai==2.26.0
+tqdm==4.67.3
